@@ -195,6 +195,7 @@
   /* ── Timeline ─────────────────────────────────────── */
   .timeline { display: none; align-items: center; gap: 10px; flex: 1; min-width: 0; }
   body.timeline-mode #year-chips { display: none; }
+  .year-pick, .mode-short { display: none; }
   body.timeline-mode #timeline-main { display: flex; }
   #timeline-lb { display: flex; }
 
@@ -707,10 +708,45 @@
     .lb-stage.compare { flex-direction: column; }
     .lb-stage.compare .main-pane, .lb-stage.compare .cmp-pane { flex: 1 1 0; max-width: 100%; min-height: 0; }
     .tile-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+    /* Years mode: one dropdown beside the switch. It says "All years" itself,
+       so the YEAR label steps aside to give it room. */
+    body:not(.timeline-mode) #year-chips,
+    body:not(.timeline-mode) .chip-label { display: none; }
+    body:not(.timeline-mode) .year-pick { display: flex; }
+    .mode-long { display: none; }
+    .mode-short { display: inline; }
+    .year-mode { margin-left: auto; }
+    .year-mode button { padding: 7px 12px; }
+    .year-pick {
+      position: relative; flex: 1 1 auto; min-width: 0; align-items: center;
+      padding: 9px 32px 9px 14px; border: 1px solid var(--line); border-radius: var(--pill);
+      background: var(--surface); font-size: .92rem; font-weight: 500; color: var(--ink);
+      transition-property: background-color, border-color; transition-duration: .12s;
+    }
+    .year-pick::after {
+      content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; margin-top: -6px;
+      border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none;
+    }
+    .year-pick-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .year-pick.on { background: var(--accent); border-color: var(--accent); color: var(--dark); font-weight: 600; }
+    .year-pick:active { background: var(--line); }
+    .year-pick.on:active { background: var(--accent-d); }
+    .year-pick:focus-within { outline: 2px solid var(--accent-t); outline-offset: 2px; }
+    /* 16px keeps iOS from zooming the page when the picker opens. */
+    #year-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+    /* Keep the filter message readable: when space runs out, the button drops below it. */
+    .filter-bar-text { min-width: 9.5em; }
     body.timeline-mode .year-row { flex-wrap: wrap; row-gap: 4px; }
     body.timeline-mode #timeline-main { order: 3; flex-basis: 100%; }
     #timeline-main .tl-count { display: none; }
     #timeline-main .tl-label { min-width: 0; }
+  }
+
+  /* Smallest phones (320px): tighten the year line so "All years" fits whole. */
+  @media (max-width: 360px) {
+    .year-pick { padding: 9px 26px 9px 12px; }
+    .year-pick::after { right: 11px; }
+    .year-mode button { padding: 7px 10px; }
   }
 </style>
 </head>
@@ -755,9 +791,15 @@
   <div class="year-row">
     <span class="chip-label">Year</span>
     <div class="chiprow" id="year-chips"></div>
+    <!-- Phones: the chips become one dropdown. The native select sits invisibly on
+         top of the pill, so a tap opens the phone's own checklist picker. -->
+    <label class="year-pick" id="year-pick">
+      <span class="year-pick-text" id="year-pick-text" aria-hidden="true">All years</span>
+      <select id="year-select" multiple aria-label="Years"></select>
+    </label>
     <div class="timeline" id="timeline-main"></div>
     <div class="year-mode" id="year-mode" role="group" aria-label="Choose years with">
-      <button type="button" data-mode="chips" aria-pressed="true">Year buttons</button>
+      <button type="button" data-mode="chips" aria-pressed="true"><span class="mode-long">Year buttons</span><span class="mode-short">Years</span></button>
       <button type="button" data-mode="timeline" aria-pressed="false">Timeline</button>
     </div>
   </div>
@@ -1086,6 +1128,7 @@ let ALL_YEARS = [], YEAR_COUNTS = {}, TL_STOPS = [], TL_POS = [];
 
 function buildYearControl() {
   const row = document.getElementById('year-chips');
+  const yearSelect = document.getElementById('year-select');
   // Counted by file, so a wide shot attached to six addresses counts once.
   const byYear = {};
   ALL_ADDRESSES.forEach(a => a.photos.forEach(p => {
@@ -1122,6 +1165,17 @@ function buildYearControl() {
       syncYearUI(); applyFilters();
     });
     row.appendChild(b);
+
+    const o = document.createElement('option');
+    o.value = years.join(',');
+    o.textContent = `${label} (${n})`;
+    o.dataset.short = years[0] === 'undated' ? 'Undated' : label;
+    yearSelect.appendChild(o);
+  });
+  yearSelect.addEventListener('change', () => {
+    activeYears.clear();
+    [...yearSelect.selectedOptions].forEach(o => o.value.split(',').forEach(y => activeYears.add(y)));
+    syncYearUI(); applyFilters();
   });
 
   buildTimeline(document.getElementById('timeline-main'));
@@ -1270,6 +1324,25 @@ function yearsText() {
 function syncYearUI() {
   document.querySelectorAll('.chip[data-years]').forEach(c =>
     c.classList.toggle('on', c.dataset.years.split(',').every(y => activeYears.has(y))));
+
+  // Phone dropdown: one picked group shows its name, several show a count,
+  // so the pill never overflows on a small screen.
+  // A year the timeline picked inside a grouped option (1977 of "1977–81") is
+  // counted on its own, so the pill never says "All years" while a filter is on.
+  const picked = [], covered = new Set();
+  document.querySelectorAll('#year-select option').forEach(o => {
+    const ys = o.value.split(',');
+    o.selected = ys.every(y => activeYears.has(y));
+    if (o.selected) { picked.push(o.dataset.short); ys.forEach(y => covered.add(y)); }
+  });
+  const loose = [...activeYears].filter(y => !covered.has(y));
+  const n = picked.length + loose.length;
+  document.getElementById('year-pick-text').textContent =
+    !n ? 'All years'
+    : n > 1 ? `${n} years`
+    : picked.length ? picked[0]
+    : loose[0] === 'undated' ? 'Undated' : loose[0];
+  document.getElementById('year-pick').classList.toggle('on', n > 0);
 
   const i = currentStopIndex();
   const onTrack = activeYears.size === 1 && TL_STOPS.includes([...activeYears][0]);
