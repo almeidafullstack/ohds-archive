@@ -77,6 +77,7 @@ tools/
   triage/
     endpoint.gs        Apps Script web app bound to the form's response sheet
     review.html        source of the shared review page (a Claude artifact)
+    setup/             the review page's Setup guide screenshots
     config.json        the review page's address and the live site
 .claude/skills/
   triage-photos/       the /triage-photos skill that runs the whole flow
@@ -263,15 +264,14 @@ Visitors send photos through the "Share a photo" Google Form. Getting one onto t
 4. Type `/triage-photos` again. Claude builds a preview of the site with the approved photos, checks it, opens it in your browser and asks before publishing.
 5. Say yes. The live site updates within about two minutes, the response sheet's "Triage status" column is filled in, and the review page moves the submissions to "Done".
 
-**One-time setup, for the form's owner (about five minutes)**
+**One-time setup**
 
-Follow the steps at the top of `tools/triage/endpoint.gs`: paste it into the response sheet's Apps Script editor, set a token, and deploy it as a web app. Share the web-app URL and token privately with each reviewer.
+The review page has a step-by-step **Setup guide** with screenshots (the button at the top right, or the page's link ending in `#setup`). It covers both jobs:
 
-**One-time setup, for each reviewer**
+- **Connect the form** (the form's owner, about five minutes): paste `tools/triage/endpoint.gs` into the response sheet's Apps Script editor, store a token the guide generates, and deploy it as a web app. Send the web-app URL and token privately to each reviewer.
+- **Start reviewing** (each reviewer): get an Editor share of the review page and access to this repository, download it with Claude Code, and run `/triage-photos` once to enter the URL and token and sign in to GitHub.
 
-1. Ask for access to the review page (an Editor share, from its Share menu) and to this GitHub repository.
-2. In Claude Code (desktop app or terminal), ask: "Download github.com/almeidafullstack/ohds-archive to my Documents folder." Then open that folder in Claude Code.
-3. Type `/triage-photos`. The first run asks for the web-app URL and token, and walks you through signing in to GitHub once.
+The guide's screenshots and its copy of the script live in `tools/triage/setup/`. When `endpoint.gs` changes, republish the review page with `setup/endpoint.gs` mapped to the new file, so "Copy the script" hands out the current version.
 
 **How it fits together**
 
@@ -307,3 +307,4 @@ Follow the steps at the top of `tools/triage/endpoint.gs`: paste it into the res
 - Ran with the standalone subdomain: added the site navigation, forgiving search with a useful empty state, featured buildings, share-a-photo links, cleaned captions, grouped year chips, a phone-first year control, pin highlight on tile hover, labelled timelines, viewer focus handling, reduced-motion support, alt text, favicon and share preview (scope change).
 - UX audit fixes: map re-frames on search and year filters, amber ring for multi-year addresses, nearest-dot tapping with 44px touch targets, unique-photo counts (822) everywhere, undated stop on the timeline, full-state deep links with Back closing the viewer, keyboard-operable viewer thumbnails, About note and provenance slot, share-form address prefill hook, "Open image" in place of "Full resolution", visible title on phones, escaped descriptions, no close on stray clicks (scope change).
 - Added the photo-submission pipeline: shared review page, Apps Script endpoint, `/triage-photos` skill with preview and publish, and address prefill on the share links; removed the unused share-form setup script (scope change).
+- Added a step-by-step Setup guide with screenshots to the review page, with a one-click script copy and token generator (scope change).

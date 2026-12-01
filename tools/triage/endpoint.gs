@@ -12,7 +12,7 @@
  *   1. Open the responses sheet. Extensions > Apps Script.
  *   2. Replace the sample code with this file. Save.
  *   3. Project Settings (gear) > Script Properties > Add property:
- *        TOKEN = a long random string (e.g. run `openssl rand -hex 24` in Terminal)
+ *        TOKEN = a long random string (the review page's Setup guide makes one)
  *   4. Deploy > New deployment > type "Web app".
  *        Execute as: Me.  Who has access: Anyone.
  *      Approve the permissions. Copy the Web app URL.

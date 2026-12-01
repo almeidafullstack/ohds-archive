@@ -66,6 +66,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .locked .fields input,.locked .fields select,.locked .fields textarea{background:var(--surface)}
 @media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.photos{border-right:0;border-bottom:1px solid var(--line)}.row2{grid-template-columns:minmax(0,1fr)}.next{max-width:none}}
 @media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+.topr{display:grid;gap:10px;justify-items:end}
+.guide-btn{font:600 15px var(--sans);min-height:44px;padding:8px 16px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.guide-btn:hover{background:var(--surface)}
+dialog.guide{border:0;padding:0;border-radius:6px;width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--panel);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog.guide::backdrop{background:rgba(20,20,20,.55)}
+.g-head{position:sticky;top:0;z-index:1;background:var(--surface);border-bottom:1px solid var(--line);padding:18px 22px 0}
+.g-head h2{font:400 28px/1.1 var(--serif);margin:0 40px 4px 0}
+.g-head p{margin:0;color:var(--soft);font-size:15px}
+.g-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--ink);cursor:pointer;border-radius:4px}
+.g-close:hover{background:var(--line)}
+.g-tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.g-tabs button{font:600 15px var(--sans);color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;min-height:44px;white-space:nowrap}
+.g-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.g-body{padding:8px 22px 26px}
+.g-who{background:var(--surface);border-radius:4px;padding:10px 14px;margin:14px 0 4px;font-size:15px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;padding:18px 0;border-bottom:1px solid var(--line)}
+ol.steps>li:last-child{border-bottom:0}
+ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#1c1c1c;font:400 18px/34px var(--serif);text-align:center}
+.steps h3{font:600 17px/1.35 var(--sans);margin:4px 0 6px}
+.steps p{margin:0 0 8px;font-size:15px}
+.steps ul{margin:0 0 8px;padding-left:20px;font-size:15px}
+.shot{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin:6px 0 4px;background:#fff}
+.shots{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.shots .shot{max-width:min(100%,420px)}
+.say{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin:6px 0 8px}
+.say code{font-size:14px;overflow-wrap:anywhere;flex:1 1 220px}
+.tok{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;flex:1 1 220px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){dialog.guide{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.g-body{padding:4px 16px 24px}.g-head{padding:16px 16px 0}ol.steps>li{grid-template-columns:34px minmax(0,1fr);gap:0 10px}.topr{justify-items:stretch}}
 </style>
 
 <header>
@@ -75,7 +105,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
         <h1>Photo submissions</h1>
         <p class="lede">Photos sent through the archive's “Share a photo” form. Check each one, tidy the details, then approve, hold or reject. Changes save as you go.</p>
       </div>
-      <div class="next" id="next">Loading the queue…</div>
+      <div class="topr"><button class="guide-btn" id="open-guide" type="button">Setup guide</button>
+      <div class="next" id="next">Loading the queue…</div></div>
     </div>
     <nav role="tablist" id="tabs"></nav>
   </div>
@@ -83,6 +114,72 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 <main class="wrap" id="list"></main>
 <datalist id="addrs"></datalist>
 
+<dialog class="guide" id="guide" aria-labelledby="g-title">
+  <div class="g-head">
+    <h2 id="g-title">Setup guide</h2>
+    <p>Two short jobs, each done once. After that it's just <code>/triage-photos</code> in Claude Code.</p>
+    <button class="g-close" id="close-guide" type="button" aria-label="Close setup guide">×</button>
+    <div class="g-tabs" role="tablist">
+      <button role="tab" data-g="owner" aria-selected="true">1. Connect the form</button>
+      <button role="tab" data-g="reviewer" aria-selected="false">2. Start reviewing</button>
+    </div>
+  </div>
+  <div class="g-body">
+    <section data-gpanel="owner">
+      <p class="g-who"><b>Who:</b> whoever owns the “Photo Map Archive Upload” form. <b>Time:</b> about 5 minutes. This lets the review tools read new submissions without anyone else needing access to your Drive.</p>
+      <ol class="steps">
+        <li><h3>Open the script editor from the response sheet</h3>
+          <p>Open the form's response spreadsheet, “Photo Map Archive Upload (Responses)”. In the menu, choose <b>Extensions</b>, then <b>Apps Script</b>. A new tab opens.</p>
+          <img class="shot" src="setup/1-extensions.png" alt="Google Sheets with the Extensions menu open and Apps Script highlighted" width="784" height="258" loading="lazy"></li>
+        <li><h3>Paste in the script and save</h3>
+          <p>Copy the script with this button, then in the editor select all the sample code (<b>⌘A</b>), paste over it (<b>⌘V</b>), and click the <b>Save</b> icon.</p>
+          <div class="say"><span class="note" id="script-note">The connection script, about 150 lines.</span><button class="btn small" type="button" id="copy-script">Copy the script</button></div>
+          <img class="shot" src="setup/2-paste.png" alt="Apps Script editor with the script pasted in and the Save button highlighted" width="800" height="416" loading="lazy"></li>
+        <li><h3>Make a password for the connection</h3>
+          <p>This “token” is what keeps strangers out. Make one here and keep this window open; you'll paste it in the next step and send it to reviewers at the end.</p>
+          <div class="say"><span class="tok" id="token">Not made yet</span><button class="btn small" type="button" id="make-token">Make a token</button><button class="btn small" type="button" id="copy-token" hidden>Copy</button></div></li>
+        <li><h3>Store the token in the script's settings</h3>
+          <p>Click the <b>gear</b> on the left (<b>Project Settings</b>). Scroll down to <b>Script Properties</b> and click <b>Add script property</b>. Type <b>TOKEN</b> as the property, paste your token as the value, then click <b>Save script properties</b>.</p>
+          <div class="shots"><img class="shot" src="setup/3-settings-nav.png" alt="Apps Script side menu with Project Settings highlighted" width="560" height="264" loading="lazy">
+          <img class="shot" src="setup/4-token.png" alt="Script Properties with TOKEN entered as the property and the token as the value" width="640" height="200" loading="lazy"></div></li>
+        <li><h3>Turn it on as a web app</h3>
+          <p>Click <b>Deploy</b> (top right), then <b>New deployment</b>. Click the <b>gear</b> next to “Select type” and choose <b>Web app</b>.</p>
+          <div class="shots"><img class="shot" src="setup/5-deploy-menu.png" alt="Deploy menu with New deployment highlighted" width="240" height="176" loading="lazy">
+          <img class="shot" src="setup/6-webapp-type.png" alt="New deployment dialog with Web app chosen as the type" width="608" height="220" loading="lazy"></div>
+          <p>Fill it in exactly like this, then click <b>Deploy</b>:</p>
+          <ul><li>Description: anything, for example “Photo triage”</li><li>Execute as: <b>Me</b></li><li>Who has access: <b>Anyone</b></li></ul>
+          <img class="shot" src="setup/7-deploy-settings.png" alt="Web app settings: Execute as Me, Who has access Anyone" width="608" height="480" loading="lazy">
+          <p class="note">“Anyone” only means Google won't ask visitors to log in. Every request still needs your token, the script never returns names or emails, and it only hands out photos that came in through the form.</p></li>
+        <li><h3>Allow it to read the sheet</h3>
+          <p>Google asks you to <b>Authorize access</b>. Pick your account. Because this is your own script rather than a published app, Google shows a warning: click <b>Advanced</b>, then <b>Go to … (unsafe)</b>, then <b>Allow</b>.</p></li>
+        <li><h3>Send the address and token to the reviewers</h3>
+          <p>Google shows a <b>Web app URL</b> ending in <code>/exec</code>. Copy it. Send it, together with the token from step 3, to each reviewer in a private message, not a group thread or a public place.</p>
+          <p class="note">Changed the script later? Use <b>Deploy</b> › <b>Manage deployments</b> › pencil › Version: <b>New version</b>, so the address stays the same.</p></li>
+      </ol>
+    </section>
+    <section data-gpanel="reviewer" hidden>
+      <p class="g-who"><b>Who:</b> anyone who will review photos. <b>Time:</b> about 5 minutes. You'll need the web app address and token from the form's owner.</p>
+      <ol class="steps">
+        <li><h3>Get access to this page and the site's files</h3>
+          <p>Ask the site maintainer to share this review page with you as an <b>Editor</b>, and to add you to the archive's GitHub project. GitHub sends an invitation email: open it and click <b>Accept invitation</b>.</p></li>
+        <li><h3>Install Claude Code</h3>
+          <p>If you don't have it, install the Claude desktop app from <a href="https://claude.ai/download">claude.ai/download</a> and sign in. Claude Code is the “Code” section inside it.</p></li>
+        <li><h3>Download the archive's files</h3>
+          <p>Start a new Claude Code session and send this message:</p>
+          <div class="say"><code id="say-clone">Download github.com/almeidafullstack/ohds-archive into my Documents folder.</code><button class="btn small" type="button" data-copy="say-clone">Copy</button></div>
+          <p>When it's done, start a new session and choose the <b>ohds-archive</b> folder in Documents as the folder to work in.</p></li>
+        <li><h3>Run it once to finish setup</h3>
+          <p>Type:</p>
+          <div class="say"><code id="say-run">/triage-photos</code><button class="btn small" type="button" data-copy="say-run">Copy</button></div>
+          <p>The first time, Claude asks for the web app address and token: paste them in. It may also open your browser once to sign in to GitHub, which lets it publish to the site for you.</p></li>
+        <li><h3>From then on</h3>
+          <ul><li>Type <code>/triage-photos</code> to fetch new submissions. They appear on this page.</li>
+            <li>Here, check each photo, fix its address, year and caption, turn it upright if needed, and click <b>Approve</b>, <b>Hold</b> or <b>Reject</b>. It saves as you go.</li>
+            <li>Type <code>/triage-photos</code> again. Claude shows you a preview of the site and asks before anything goes live.</li></ul></li>
+      </ol>
+    </section>
+  </div>
+</dialog>
 <script>
 {
 const TABS = [
@@ -381,6 +478,41 @@ document.addEventListener('input', e => {
   local[id] = Object.assign({}, reviewFor(id), { [el.dataset.k]: el.value });
   queueSave(id);
 });
+
+// ── setup guide ──────────────────────────────────────────────────────────
+const guide = $('#guide');
+function openGuide() { if (!guide.open) guide.showModal(); }
+function closeGuide() { if (guide.open) guide.close(); if (location.hash === '#setup') history.replaceState(null, '', location.pathname + location.search); }
+$('#open-guide').addEventListener('click', openGuide);
+$('#close-guide').addEventListener('click', closeGuide);
+guide.addEventListener('close', () => { if (location.hash === '#setup') history.replaceState(null, '', location.pathname + location.search); });
+guide.addEventListener('click', e => { if (e.target === guide) closeGuide(); });
+guide.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => {
+  guide.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-selected', x === b));
+  guide.querySelectorAll('[data-gpanel]').forEach(p => { p.hidden = p.dataset.gpanel !== b.dataset.g; });
+  guide.scrollTop = 0;
+}));
+const route = () => { if (location.hash === '#setup') openGuide(); };
+window.addEventListener('hashchange', route);
+route();
+async function copyText(text, btn) {
+  const was = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch (e) { btn.textContent = 'Select and copy it by hand'; }
+  setTimeout(() => { btn.textContent = was; }, 2000);
+}
+guide.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copyText($('#' + b.dataset.copy).textContent, b)));
+let scriptText = null;
+fetch('setup/endpoint.gs').then(r => r.ok ? r.text() : Promise.reject()).then(t => { scriptText = t; $('#script-note').textContent = `The connection script, ${t.split('\n').length} lines.`; })
+  .catch(() => { $('#script-note').textContent = 'Could not load the script here. It is also in the project at tools/triage/endpoint.gs.'; });
+$('#copy-script').addEventListener('click', e => { if (scriptText) copyText(scriptText, e.currentTarget); });
+$('#make-token').addEventListener('click', () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  $('#token').textContent = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  $('#make-token').textContent = 'Make a new one';
+  $('#copy-token').hidden = false;
+});
+$('#copy-token').addEventListener('click', e => copyText($('#token').textContent, e.currentTarget));
 
 // ── boot ─────────────────────────────────────────────────────────────────
 render();

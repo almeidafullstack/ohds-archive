@@ -24,7 +24,7 @@ Run `python3 tools/triage.py doctor`.
   TRIAGE_ENDPOINT=<url>
   TRIAGE_TOKEN=<token>
   ```
-  Never print the token back, never commit this file (git already ignores it), then re-run `doctor`. If nobody has deployed the endpoint yet, point them to the setup notes at the top of `tools/triage/endpoint.gs`, which the form's owner follows once.
+  Never print the token back, never commit this file (git already ignores it), then re-run `doctor`. If nobody has deployed the endpoint yet, send them to the Setup guide on the review page (`<review_page>#setup`, tab "Connect the form"), which the form's owner follows once.
 - `endpoint_reachable` is not true: explain plainly ("I couldn't reach the Google Form's connection; the token may be wrong or the web app may need redeploying") and stop.
 - `github_cli` false: publishing will need it. Say: "To publish to the live site I need you to sign in to GitHub once." Run `gh auth login --web --git-protocol https` and let them finish in the browser. If `gh` is not installed, install it with `brew install gh` if Homebrew exists; otherwise ask them to install GitHub Desktop or ask the site maintainer, and continue with everything except publishing.
 - `git_identity` false: ask for their name and email, then set `git config user.name` / `user.email` for this repository only.
@@ -102,4 +102,6 @@ Finish with two or three plain lines: what is live (with a link to each address 
 
 - Photos and personal details never pass through the conversation: `pull` and `build` fetch files straight from the form's Apps Script endpoint, and that endpoint never returns names or emails. Don't read `tools/triage/work/` image files into context.
 - To test without the live form, every `triage.py` command accepts `--fixture DIR` (a `list.json` plus `files/<id>.<ext>`); see the docstring at the top of `tools/triage.py`.
+- If someone is stuck on setup, point them to the review page's Setup guide: `<review_page>#setup`.
+- If `tools/triage/endpoint.gs` changes, republish the review page with `files` mapping `setup/endpoint.gs` to it (plus the screenshots in `tools/triage/setup/`), so the guide's "Copy the script" stays current.
 - The review page's source is `tools/triage/review.html`. To change it, edit that file and publish it to the same `review_page` URL. Read the artifact first if this conversation hasn't.
