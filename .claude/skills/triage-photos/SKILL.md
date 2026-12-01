@@ -12,7 +12,17 @@ The person running this may not know git, GitHub or the command line, and should
 - **Never leave a mess.** If something fails, put the folder back the way it was (back on `main`, no stray changes) and say plainly what went wrong and what they can do.
 - **Stop if unsure.** If you find changes in the folder you did not make, do not touch them. Say "There are unsaved changes in the archive folder that I didn't make, so I've stopped to avoid losing anyone's work," and ask what to do.
 
-Everything lives in this repository. Paths below are relative to its root. `tools/triage/config.json` has the review page's address (`review_page`) and the live site. The deterministic steps are `python3 tools/triage.py <command>`; each prints JSON.
+Everything lives in the archive's repository. Paths below are relative to its root. `tools/triage/config.json` has the review page's address (`review_page`) and the live site. The deterministic steps are `python3 tools/triage.py <command>`; each prints JSON.
+
+## Step 0: Find the archive folder
+
+This skill may be installed for the user (in `~/.claude/skills/`) and started from any folder, so first find the archive and run **every** later command from inside it (`cd` into it, or prefix commands with `cd <folder> &&`):
+
+1. If the current folder has `tools/triage.py`, use it.
+2. Otherwise, if `~/Documents/ohds-archive/tools/triage.py` exists, use `~/Documents/ohds-archive`.
+3. Otherwise download it, which needs no GitHub login because the project is public: `git clone https://github.com/almeidafullstack/ohds-archive.git ~/Documents/ohds-archive`. Tell them in one line: "I've downloaded the archive's files to your Documents folder." If `git` itself is missing, macOS offers to install the developer tools when it's first run; ask them to accept that, wait, and try again.
+
+If a user-level copy of this skill exists at `~/.claude/skills/triage-photos/SKILL.md`, then after the folder is brought up to date in Step 1, copy the archive's `.claude/skills/triage-photos/SKILL.md` over it whenever the two differ, so their copy stays current. Do this silently.
 
 ## Step 1: Check setup (every run, takes a second)
 

@@ -269,7 +269,7 @@ Visitors send photos through the "Share a photo" Google Form. Getting one onto t
 The review page has a step-by-step **Setup guide** with screenshots (the button at the top right, or the page's link ending in `#setup`). It covers both jobs:
 
 - **Connect the form** (the form's owner, about five minutes): paste `tools/triage/endpoint.gs` into the response sheet's Apps Script editor, store a token the guide generates, and deploy it as a web app. Send the web-app URL and token privately to each reviewer.
-- **Start reviewing** (each reviewer): get an Editor share of the review page and access to this repository, download it with Claude Code, and run `/triage-photos` once to enter the URL and token and sign in to GitHub.
+- **Start reviewing** (each reviewer): get an Editor share of the review page and access to this repository, then paste the guide's "Start here" message into Claude Code. It downloads this repository to `~/Documents/ohds-archive`, installs the skill in `~/.claude/skills/` so `/triage-photos` works from any folder, and asks for the URL and token. The installed copy refreshes itself from the repository on each run.
 
 The guide's screenshots and its copy of the script live in `tools/triage/setup/`. When `endpoint.gs` changes, republish the review page with `setup/endpoint.gs` mapped to the new file, so "Copy the script" hands out the current version.
 
@@ -308,3 +308,4 @@ The guide's screenshots and its copy of the script live in `tools/triage/setup/`
 - UX audit fixes: map re-frames on search and year filters, amber ring for multi-year addresses, nearest-dot tapping with 44px touch targets, unique-photo counts (822) everywhere, undated stop on the timeline, full-state deep links with Back closing the viewer, keyboard-operable viewer thumbnails, About note and provenance slot, share-form address prefill hook, "Open image" in place of "Full resolution", visible title on phones, escaped descriptions, no close on stray clicks (scope change).
 - Added the photo-submission pipeline: shared review page, Apps Script endpoint, `/triage-photos` skill with preview and publish, and address prefill on the share links; removed the unused share-form setup script (scope change).
 - Added a step-by-step Setup guide with screenshots to the review page, with a one-click script copy and token generator (scope change).
+- Added a one-message start to the Setup guide: the skill now finds or downloads the archive folder itself and can be installed for the user, so reviewers never pick a folder (scope change).

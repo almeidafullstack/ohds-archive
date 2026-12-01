@@ -96,6 +96,9 @@ ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;
 .tok{font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;flex:1 1 220px}
 .note{font-size:14px;color:var(--soft)}
 @media(max-width:600px){dialog.guide{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.g-body{padding:4px 16px 24px}.g-head{padding:16px 16px 0}ol.steps>li{grid-template-columns:34px minmax(0,1fr);gap:0 10px}.topr{justify-items:stretch}}
+.g-start{border:2px solid var(--accent);border-radius:6px;padding:14px 16px;margin:16px 0 6px;background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.g-start h3{font:400 20px/1.2 var(--serif);margin:0 0 6px}
+.g-start p{margin:0 0 8px;font-size:15px}
 </style>
 
 <header>
@@ -117,7 +120,7 @@ ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;
 <dialog class="guide" id="guide" aria-labelledby="g-title">
   <div class="g-head">
     <h2 id="g-title">Setup guide</h2>
-    <p>Two short jobs, each done once. After that it's just <code>/triage-photos</code> in Claude Code.</p>
+    <p>One message to paste, plus a five-minute job for whoever owns the form. After that it's just <code>/triage-photos</code> in Claude Code.</p>
     <button class="g-close" id="close-guide" type="button" aria-label="Close setup guide">×</button>
     <div class="g-tabs" role="tablist">
       <button role="tab" data-g="owner" aria-selected="true">1. Connect the form</button>
@@ -125,6 +128,12 @@ ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;
     </div>
   </div>
   <div class="g-body">
+  <div class="g-start">
+    <h3>Start here</h3>
+    <p>Copy this message, paste it into a new Claude Code session and press Return. Claude downloads the archive, installs the photo tool and walks you through the rest. After that, typing <code>/triage-photos</code> in any Claude Code session is all you need.</p>
+    <div class="say"><code id="say-setup">Set me up to review photo submissions for the Oregon Historic District photo archive. Download https://github.com/almeidafullstack/ohds-archive into my Documents folder as ohds-archive (skip this if it is already there). Copy its .claude/skills/triage-photos folder into ~/.claude/skills/ so I can use it from any folder. Then read that SKILL.md and follow it from Step 0 to finish setting me up.</code><button class="btn small approve" aria-pressed="true" type="button" data-copy="say-setup">Copy</button></div>
+    <p class="note">No Claude Code yet? See step 2 under “Start reviewing”. Setting up the form connection too? Do “Connect the form” first, so you have the address and token ready.</p>
+  </div>
     <section data-gpanel="owner">
       <p class="g-who"><b>Who:</b> whoever owns the “Photo Map Archive Upload” form. <b>Time:</b> about 5 minutes. This lets the review tools read new submissions without anyone else needing access to your Drive.</p>
       <ol class="steps">
@@ -164,14 +173,10 @@ ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;
           <p>Ask the site maintainer to share this review page with you as an <b>Editor</b>, and to add you to the archive's GitHub project. GitHub sends an invitation email: open it and click <b>Accept invitation</b>.</p></li>
         <li><h3>Install Claude Code</h3>
           <p>If you don't have it, install the Claude desktop app from <a href="https://claude.ai/download">claude.ai/download</a> and sign in. Claude Code is the “Code” section inside it.</p></li>
-        <li><h3>Download the archive's files</h3>
-          <p>Start a new Claude Code session and send this message:</p>
-          <div class="say"><code id="say-clone">Download github.com/almeidafullstack/ohds-archive into my Documents folder.</code><button class="btn small" type="button" data-copy="say-clone">Copy</button></div>
-          <p>When it's done, start a new session and choose the <b>ohds-archive</b> folder in Documents as the folder to work in.</p></li>
-        <li><h3>Run it once to finish setup</h3>
-          <p>Type:</p>
-          <div class="say"><code id="say-run">/triage-photos</code><button class="btn small" type="button" data-copy="say-run">Copy</button></div>
-          <p>The first time, Claude asks for the web app address and token: paste them in. It may also open your browser once to sign in to GitHub, which lets it publish to the site for you.</p></li>
+        <li><h3>Paste the setup message into Claude Code</h3>
+          <p>Start a new Claude Code session (any folder is fine), paste this and press Return:</p>
+          <div class="say"><code id="say-setup2">Set me up to review photo submissions for the Oregon Historic District photo archive. Download https://github.com/almeidafullstack/ohds-archive into my Documents folder as ohds-archive (skip this if it is already there). Copy its .claude/skills/triage-photos folder into ~/.claude/skills/ so I can use it from any folder. Then read that SKILL.md and follow it from Step 0 to finish setting me up.</code><button class="btn small" type="button" data-copy="say-setup2">Copy</button></div>
+          <p>Claude downloads the archive into your Documents folder and installs the photo tool. It then asks for the web app address and token: paste them in. It may also open your browser once to sign in to GitHub, which lets it publish to the site for you.</p></li>
         <li><h3>From then on</h3>
           <ul><li>Type <code>/triage-photos</code> to fetch new submissions. They appear on this page.</li>
             <li>Here, check each photo, fix its address, year and caption, turn it upright if needed, and click <b>Approve</b>, <b>Hold</b> or <b>Reject</b>. It saves as you go.</li>
