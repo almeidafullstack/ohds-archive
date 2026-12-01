@@ -1,0 +1,405 @@
+<title>Photo Submissions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@300;400;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a volunteer's review desk for the OHD photo archive
+   IDEA the archive's own contact sheet: each submission a print on the desk with its slip of notes
+   PICTURE the submitted photo, large, beside the fields that will become its caption
+   COLOUR the archive's greys, white panels, its #ffc700 amber for approve; red for reject
+   TYPE Young Serif + Bitter, as on discover.oregonhistoric.org
+   LAYOUT title and queue tabs across the top; one card per submission, photo left and fields right; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#e0e0e0,#161616);--surface:light-dark(#f4f4f3,#1f1f1e);--panel:light-dark(#fff,#262625);--ink:light-dark(#383838,#e6e6e4);--soft:light-dark(#6b6b6b,#a3a3a0);--line:light-dark(#d2d2d0,#3a3a38);--accent:#ffc700;--accent-t:light-dark(#7a5d00,#ffd84d);--warn:light-dark(#9a3412,#fdba74);--warn-bg:light-dark(#fff4e5,#3a2612);--no:light-dark(#b42318,#f97066);--ok:light-dark(#1f6f43,#6ce9a6);--serif:'Young Serif',Georgia,serif;--sans:'Bitter',Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding-block:28px 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(30px,4vw,42px)/1.05 var(--serif);letter-spacing:-.02em;margin:0}
+.lede{color:var(--soft);margin:6px 0 0;max-width:60ch}
+.next{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:10px 14px;font-size:15px;max-width:420px}
+.next code{font-size:14px;background:var(--surface);padding:1px 5px;border-radius:3px;white-space:nowrap}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav button{font:600 15px var(--sans);color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap;min-height:44px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button:focus-visible{outline:2px solid var(--accent-t);outline-offset:-2px}
+.n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--line);color:var(--ink);font-size:13px;text-align:center}
+main{padding-block:24px 56px;display:grid;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden}
+.photos{background:var(--surface);padding:16px;display:grid;gap:10px;align-content:start;border-right:1px solid var(--line)}
+.ph{position:relative;overflow:hidden;background:#111;border-radius:2px}
+.ph img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(var(--r,0deg));max-width:none}
+.ph.off img{opacity:.25}
+.phbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
+.phbar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.fields{padding:18px 20px;display:grid;gap:14px;align-content:start}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--soft)}
+.said{background:var(--surface);border-radius:4px;padding:10px 12px;font-size:15px;display:grid;gap:4px}
+.said b{font-weight:600;color:var(--soft);font-size:13px;display:block}
+.said q{quotes:none}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.f{display:grid;gap:4px}
+.f>span{font-size:14px;font-weight:600}
+input[type=text],select,textarea{font:16px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid var(--accent-t);outline-offset:1px}
+.hint{font-size:14px;color:var(--soft)}
+.hint.warn{color:var(--warn);background:var(--warn-bg);padding:6px 10px;border-radius:4px}
+.hint.ok{color:var(--ok)}
+.hint a{color:var(--accent-t)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.decide{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.btn{font:600 15px var(--sans);min-height:44px;padding:8px 16px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--surface)}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.approve[aria-pressed=true]{background:var(--accent);border-color:#d9a800;color:#1c1c1c}
+.btn.reject[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.btn.hold[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.btn.small{min-height:36px;padding:4px 10px;font-weight:400;font-size:14px}
+.saved{font-size:14px;color:var(--soft);margin-left:auto}
+.badge{font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.badge.pub{background:var(--accent);border-color:#d9a800;color:#1c1c1c}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:4px;padding:40px 24px;text-align:center;color:var(--soft)}
+.empty h2{font:400 24px var(--serif);color:var(--ink);margin:0 0 6px}
+.locked .fields input,.locked .fields select,.locked .fields textarea{background:var(--surface)}
+@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.photos{border-right:0;border-bottom:1px solid var(--line)}.row2{grid-template-columns:minmax(0,1fr)}.next{max-width:none}}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Photo submissions</h1>
+        <p class="lede">Photos sent through the archive's “Share a photo” form. Check each one, tidy the details, then approve, hold or reject. Changes save as you go.</p>
+      </div>
+      <div class="next" id="next">Loading the queue…</div>
+    </div>
+    <nav role="tablist" id="tabs"></nav>
+  </div>
+</header>
+<main class="wrap" id="list"></main>
+<datalist id="addrs"></datalist>
+
+<script>
+{
+const TABS = [
+  ['review', 'To review'], ['decided', 'Ready to publish'], ['done', 'Done'],
+];
+const SITE = 'https://discover.oregonhistoric.org/';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (s, el = document) => el.querySelector(s);
+
+let db = null, me = null, userApi = null;
+let subs = {}, reviews = {}, meta = { addresses: [], years: [] };
+let tab = 'review';
+try { const t = localStorage.getItem('triage-tab'); if (TABS.some(x => x[0] === t)) tab = t; } catch (e) {}
+const local = {};            // id -> review being edited here
+const timers = {}, saveState = {}, lastSaved = {};
+
+// ── address matching ─────────────────────────────────────────────────────
+const WORD = { street:'st', avenue:'ave', boulevard:'blvd', place:'pl', east:'e', west:'w', north:'n', south:'s',
+  '4th':'fourth', '5th':'fifth', '6th':'sixth', '3rd':'third' };
+const DIRS = new Set(['e','w','n','s']);
+const norm = s => String(s).toLowerCase().replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean).map(w => WORD[w] || w);
+const parseAddr = s => {
+  const m = /^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s+(.+)$/.exec(String(s || ''));
+  return m ? { num: +m[1], end: m[2] ? +m[2] : null, rest: m[3] } : null;
+};
+let streets = [], byAddr = new Map();
+function indexMeta() {
+  byAddr = new Map(meta.addresses.map(r => [r[0], r]));
+  streets = [...new Set(meta.addresses.map(r => r[1]))].sort();
+  $('#addrs').innerHTML = meta.addresses.map(r => `<option value="${esc(r[0])}">`).join('');
+}
+function matchStreet(text) {
+  const k = norm(text).join(' ');
+  const keyed = streets.map(s => [s, norm(s)]);
+  let hit = keyed.find(([, t]) => t.join(' ') === k);
+  if (hit) return hit[0];
+  const bare = t => (DIRS.has(t[0]) ? t.slice(1) : t).join(' ');
+  hit = keyed.filter(([, t]) => bare(t) === k || bare(t) === bare(norm(text)));
+  if (hit.length === 1) return hit[0][0];
+  const first = norm(text).filter(w => !DIRS.has(w))[0];
+  hit = keyed.filter(([, t]) => t.includes(first));
+  return hit.length === 1 ? hit[0][0] : null;
+}
+function resolve(text) {
+  const p = parseAddr(text);
+  if (!p) return { street: null };
+  const street = matchStreet(p.rest);
+  if (!street) return { street: null, num: p.num };
+  const address = `${p.num}${p.end ? '-' + p.end : ''} ${street}`;
+  return { address, street, num: p.num, existing: byAddr.get(address) || null };
+}
+function estimate(street, num) {
+  const pts = meta.addresses.filter(r => r[1] === street).map(r => ({ n: parseAddr(r[0])?.num, r })).filter(x => x.n != null);
+  if (!pts.length) return null;
+  const side = pts.filter(x => x.n % 2 === num % 2);
+  const pool = side.length >= 1 ? side : pts;
+  const lo = pool.filter(x => x.n <= num).sort((a, b) => b.n - a.n)[0];
+  const hi = pool.filter(x => x.n >= num).sort((a, b) => a.n - b.n)[0];
+  if (lo && hi && hi.n !== lo.n) {
+    const t = (num - lo.n) / (hi.n - lo.n);
+    return { lat: +(lo.r[2] + t * (hi.r[2] - lo.r[2])).toFixed(7), lon: +(lo.r[3] + t * (hi.r[3] - lo.r[3])).toFixed(7), why: `between ${lo.r[0]} and ${hi.r[0]}` };
+  }
+  const near = lo || hi;
+  return { lat: near.r[2], lon: near.r[3], why: `on top of ${near.r[0]}, the nearest pin; nudge it` };
+}
+const defaultCaption = (addr, year) => {
+  const cap = String(addr || '').replace(/-/g, '–').replace(/\b(St|Blvd|Ave|Pl)$/, '$1.');
+  return year ? `${cap}, ${year}` : cap;
+};
+const yearOf = raw => { const m = String(raw || '').match(/\b(1[89]\d\d|20\d\d)\b/g); return m && m.length === 1 ? m[0] : ''; };
+const nothing = s => /^\s*(no|none|n\/?a|nope|-|)\s*\.?\s*$/i.test(String(s || ''));
+
+function seedReview(s) {
+  const r = resolve(s.address_raw);
+  const year = yearOf(s.year_raw);
+  const review = { decision: null, address: r.address || s.address_raw || '', street: r.street || '', year,
+    caption: '', lat: null, lon: null, note: '', description: nothing(s.info_raw) ? '' : s.info_raw,
+    use_info_as_description: false, photos: (s.photos || []).map(() => ({ include: true, rotate: 0 })) };
+  if (r.street && !r.existing) { const e = estimate(r.street, r.num); if (e) { review.lat = e.lat; review.lon = e.lon; } }
+  return review;
+}
+const reviewFor = id => local[id] || reviews[id] || (subs[id] && seedReview(subs[id]));
+
+function checks(s, rv) {
+  const out = { errors: [], warns: [] };
+  if (!/^\s*yes/i.test(s.permission_raw || '')) out.errors.push('The submitter did not confirm permission to share.');
+  const r = byAddr.get(rv.address);
+  if (!rv.address || !rv.street) out.errors.push('Give an address on a known street.');
+  else if (!rv.address.endsWith(' ' + rv.street)) out.errors.push(`The address should end with its street, “${rv.street}”.`);
+  if (!r && rv.address && (rv.lat == null || rv.lon == null)) out.errors.push('A new address needs a map position.');
+  if (rv.year && !/^\d{4}$/.test(rv.year)) out.errors.push('Year must be four digits, or blank for “Date unknown”.');
+  else if (rv.year && (+rv.year < 1860 || +rv.year > new Date().getFullYear())) out.warns.push(`${rv.year} is outside what the district's buildings allow. Check with the submitter or leave the year blank.`);
+  if (!rv.year && String(s.year_raw || '').trim() && !nothing(s.year_raw)) out.warns.push(`They wrote “${s.year_raw}”, which isn't a single year the archive can file. It will show as “Date unknown” unless you enter one.`);
+  if ((rv.photos || []).every(p => p.include === false)) out.errors.push('Every photo is excluded.');
+  return out;
+}
+
+// ── rendering ────────────────────────────────────────────────────────────
+function bucket(s) {
+  const st = s.state || 'queued';
+  if (st === 'published' || st === 'rejected') return 'done';
+  const d = (reviews[s.id] || {}).decision;
+  return d === 'approve' || d === 'reject' ? 'decided' : 'review';
+}
+function renderTabs() {
+  const counts = Object.fromEntries(TABS.map(([k]) => [k, 0]));
+  Object.values(subs).forEach(s => counts[bucket(s)]++);
+  $('#tabs').innerHTML = TABS.map(([k, label]) =>
+    `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${label}<span class="n">${counts[k]}</span></button>`).join('');
+  const ready = Object.values(subs).filter(s => bucket(s) === 'decided');
+  const ap = ready.filter(s => reviews[s.id].decision === 'approve').length;
+  $('#next').innerHTML = ready.length
+    ? `<b>${ap} approved, ${ready.length - ap} rejected</b>. In Claude Code, type <code>/triage-photos</code>. It shows you a preview of the site before anything goes live.`
+    : counts.review ? `${counts.review} waiting for a decision. You'll see a preview of the site before anything goes live.`
+    : `Nothing waiting. To check for new submissions, type <code>/triage-photos</code> in Claude Code.`;
+}
+
+function photoHTML(s, rv, i, p, locked) {
+  const o = rv.photos[i] || { include: true, rotate: 0 };
+  const turned = o.rotate % 180 !== 0;
+  const ar = turned ? `${p.h}/${p.w}` : `${p.w}/${p.h}`;
+  const width = turned ? (p.w / p.h * 100) : 100;
+  const src = /^(https:\/\/|\/_blob\/)/.test(p.url) ? p.url : '';
+  const cap = Math.round(520 * (turned ? p.h / p.w : p.w / p.h));   // tall photos max out at 520px high
+  return `<div class="ph${o.include === false ? ' off' : ''}" style="aspect-ratio:${ar};max-width:${cap}px;width:100%;margin-inline:auto">
+      <img src="${esc(src)}" alt="Submitted photo ${i + 1}" style="--r:${o.rotate}deg;width:${width}%"></div>
+    <div class="phbar">${s.photos.length > 1 ? `<span>Photo ${i + 1} of ${s.photos.length}</span>` : ''}
+      ${locked ? '' : `<button class="btn small" data-act="rotate" data-i="${i}" aria-label="Rotate photo ${i + 1} clockwise">Rotate ↻</button>
+      ${s.photos.length > 1 ? `<label><input type="checkbox" data-act="include" data-i="${i}" ${o.include === false ? '' : 'checked'}> Include</label>` : ''}`}
+      <span style="margin-left:auto">${esc(p.name || '')}</span></div>`;
+}
+
+function cardHTML(s) {
+  const rv = reviewFor(s.id);
+  const locked = bucket(s) === 'done';
+  const r = byAddr.get(rv.address);
+  const c = checks(s, rv);
+  let place;
+  if (r) place = `<p class="hint ok">On the map already, with ${r[4]} photo${r[4] === 1 ? '' : 's'}. <a href="${SITE}#${new URLSearchParams({ p: r[0] })}">See it on the archive</a></p>`;
+  else if (rv.street && rv.lat != null) {
+    const res = resolve(rv.address), e = res.street ? estimate(res.street, res.num) : null;
+    place = `<p class="hint">New address. Pin placed ${esc(e ? e.why : 'by hand')}. <a href="https://www.openstreetmap.org/?mlat=${rv.lat}&mlon=${rv.lon}#map=19/${rv.lat}/${rv.lon}">Check the spot</a></p>
+      <div class="row2"><label class="f"><span>Latitude</span><input type="text" inputmode="decimal" data-k="lat" value="${esc(rv.lat)}" ${locked ? 'disabled' : ''}></label>
+      <label class="f"><span>Longitude</span><input type="text" inputmode="decimal" data-k="lon" value="${esc(rv.lon)}" ${locked ? 'disabled' : ''}></label></div>`;
+  } else place = `<p class="hint warn">No street in the archive matches. Pick one of: ${streets.map(esc).join(', ')}.</p>`;
+  const d = rv.decision;
+  const who = reviews[s.id] && reviews[s.id].by ? `<span class="saved" data-who="${esc(reviews[s.id].by)}">Saved</span>` : `<span class="saved"></span>`;
+  const status = { published: '<span class="badge pub">Published</span>', rejected: '<span class="badge">Rejected</span>' }[s.state] || '';
+  return `<article class="card${locked ? ' locked' : ''}" data-id="${esc(s.id)}">
+    <div class="photos">${s.photos.map((p, i) => photoHTML(s, rv, i, p, locked)).join('')}</div>
+    <div class="fields">
+      <div class="meta"><span>Row ${esc(s.row)}</span><span>Sent ${esc(new Date(s.submitted_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span>${status}</div>
+      <div class="said"><div><b>Address as sent</b>${esc(s.address_raw || '(blank)')}</div>
+        <div><b>Year as sent</b>${esc(s.year_raw || '(blank)')}</div>
+        <div><b>What they said</b>${nothing(s.info_raw) ? '<span class="hint">Nothing</span>' : `<q>${esc(s.info_raw)}</q>`}</div>
+        <div><b>Permission</b>${esc(s.permission_raw || '(blank)')}</div></div>
+      <div class="row2">
+        <label class="f"><span>Address</span><input type="text" list="addrs" data-k="address" value="${esc(rv.address)}" ${locked ? 'disabled' : ''}></label>
+        <label class="f"><span>Street</span><select data-k="street" ${locked ? 'disabled' : ''}><option value="">Choose…</option>${streets.map(x => `<option ${x === rv.street ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+      </div>
+      ${place}
+      <div class="row2">
+        <label class="f"><span>Caption</span><input type="text" data-k="caption" placeholder="${esc(defaultCaption(rv.address, rv.year))}" value="${esc(rv.caption)}" ${locked ? 'disabled' : ''}></label>
+        <label class="f"><span>Year</span><input type="text" inputmode="numeric" maxlength="4" data-k="year" placeholder="Unknown" value="${esc(rv.year)}" ${locked ? 'disabled' : ''}></label>
+      </div>
+      ${rv.description && !r ? `<label class="chk"><input type="checkbox" data-k="use_info_as_description" ${rv.use_info_as_description ? 'checked' : ''} ${locked ? 'disabled' : ''}> Show their note as this address's description</label>
+        ${rv.use_info_as_description ? `<label class="f"><span>Description</span><textarea data-k="description" ${locked ? 'disabled' : ''}>${esc(rv.description)}</textarea></label>` : ''}` : ''}
+      ${c.warns.map(w => `<p class="hint warn">${esc(w)}</p>`).join('')}
+      ${!locked && d !== 'reject' ? c.errors.map(w => `<p class="hint warn">${esc(w)}</p>`).join('') : ''}
+      <label class="f"><span>Note for the other reviewer</span><input type="text" data-k="note" placeholder="Optional. Rejection reasons are kept in the sheet." value="${esc(rv.note)}" ${locked ? 'disabled' : ''}></label>
+      ${locked ? '' : `<div class="decide">
+        <button class="btn approve" data-act="decide" data-v="approve" aria-pressed="${d === 'approve'}" ${c.errors.length ? 'disabled' : ''}>Approve</button>
+        <button class="btn hold" data-act="decide" data-v="hold" aria-pressed="${d === 'hold'}">Hold</button>
+        <button class="btn reject" data-act="decide" data-v="reject" aria-pressed="${d === 'reject'}">Reject</button>
+        ${who}</div>`}
+    </div></article>`;
+}
+
+function render() {
+  renderTabs();
+  const list = $('#list');
+  const shown = Object.values(subs).filter(s => bucket(s) === tab).sort((a, b) => String(a.submitted_at).localeCompare(String(b.submitted_at)));
+  const focusCard = document.activeElement && document.activeElement.closest && document.activeElement.closest('.card');
+  if (focusCard && shown.some(s => s.id === focusCard.dataset.id)) {
+    // keep the card being typed in; redraw the rest around it
+    list.querySelectorAll('.card').forEach(el => { if (el !== focusCard && !shown.some(s => s.id === el.dataset.id)) el.remove(); });
+    shown.forEach(s => { const el = list.querySelector(`.card[data-id="${CSS.escape(s.id)}"]`); if (el && el !== focusCard) el.outerHTML = cardHTML(s); });
+  } else {
+    list.innerHTML = shown.length ? shown.map(cardHTML).join('') : emptyHTML();
+  }
+  names();
+}
+function emptyHTML() {
+  const msg = { review: ['Nothing to review', 'New submissions appear here after someone runs /triage-photos in Claude Code.'],
+    decided: ['Nothing ready to publish', 'Approve or reject submissions under “To review” first.'],
+    done: ['Nothing finished yet', 'Published and rejected submissions are kept here for the record.'] }[tab];
+  return `<div class="empty"><h2>${msg[0]}</h2><p>${msg[1]}</p></div>`;
+}
+async function names() {
+  if (!userApi) return;
+  const els = [...document.querySelectorAll('[data-who]')];
+  const ids = [...new Set(els.map(e => e.dataset.who))];
+  if (!ids.length) return;
+  try {
+    const ps = await userApi.profiles(ids);
+    els.forEach(el => {
+      const rv = reviews[el.closest('.card').dataset.id];
+      const when = rv && rv.at ? new Date(rv.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      if (!saveState[el.closest('.card').dataset.id]) el.textContent = `Saved by ${(ps[el.dataset.who] && ps[el.dataset.who].name) || 'someone'}${when ? ', ' + when : ''}`;
+    });
+  } catch (e) {}
+}
+
+// ── editing and saving ───────────────────────────────────────────────────
+function edit(id, patch, redraw = true) {
+  const rv = Object.assign({}, reviewFor(id), patch);
+  if ('address' in patch) {
+    const r = resolve(patch.address);
+    if (r.street) rv.street = r.street;
+    if (r.street && !r.existing && (rv.lat == null || 'address' in patch)) { const e = estimate(r.street, r.num); if (e) { rv.lat = e.lat; rv.lon = e.lon; } }
+    if (r.existing) { rv.lat = null; rv.lon = null; rv.street = r.street; }
+  }
+  if (rv.decision === 'approve' && checks(subs[id], rv).errors.length) rv.decision = null;
+  local[id] = rv;
+  queueSave(id);
+  if (redraw && pointerDown) { pending.add(id); return; }   // let the click that caused this blur land first
+  if (redraw) {
+    const el =document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    const f = document.activeElement, fk = f && el && el.contains(f) ? (f.dataset.k ? `[data-k="${f.dataset.k}"]` : f.dataset.act ? `[data-act="${f.dataset.act}"][data-i="${f.dataset.i || ''}"],[data-act="${f.dataset.act}"][data-v="${f.dataset.v || ''}"]` : null) : null;
+    if (el) el.outerHTML = cardHTML(subs[id]);
+    const nel = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (fk && nel) { const t = nel.querySelector(fk); if (t) t.focus(); }
+    renderTabs();
+  }
+}
+function queueSave(id, wait = 700) {
+  clearTimeout(timers[id]);
+  status(id, 'Saving…');
+  timers[id] = setTimeout(() => { timers[id] = null; save(id); }, wait);
+}
+async function save(id) {
+  if (!db) return status(id, 'Not saved: open this page signed in to Claude');
+  const rv = Object.assign({}, local[id], { by: me, at: new Date().toISOString() });
+  saveState[id] = true;
+  try {
+    await db.doc('reviews/' + id).set(rv);
+    lastSaved[id] = rv.at;
+    status(id, 'Saved');
+  } catch (e) {
+    status(id, e && e.code === 'not_granted' ? 'Not saved: you have view-only access' : 'Not saved. Check your connection and change a field to retry.');
+  } finally { saveState[id] = false; }
+}
+function status(id, text) {
+  const el = document.querySelector(`.card[data-id="${CSS.escape(id)}"] .saved`);
+  if (el) el.textContent = text;
+}
+
+let pointerDown = false;
+const pending = new Set();
+document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+document.addEventListener('pointerup', () => setTimeout(() => {
+  pointerDown = false;
+  [...pending].forEach(id => { pending.delete(id); local[id] && edit(id, {}); });
+}, 0), true);
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]');
+  if (t) { tab = t.dataset.tab; try { localStorage.setItem('triage-tab', tab); } catch (err) {} render(); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT') return;
+  const id = b.closest('.card').dataset.id, rv = reviewFor(id);
+  if (b.dataset.act === 'decide') {
+    const v = b.dataset.v;
+    edit(id, { decision: rv.decision === v ? null : v });
+    queueSave(id, 0);
+  } else if (b.dataset.act === 'rotate') {
+    const photos = rv.photos.map((p, i) => i === +b.dataset.i ? Object.assign({}, p, { rotate: (p.rotate + 90) % 360 }) : p);
+    edit(id, { photos });
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target, card = el.closest && el.closest('.card');
+  if (!card) return;
+  const id = card.dataset.id, rv = reviewFor(id);
+  if (el.dataset.act === 'include') {
+    edit(id, { photos: rv.photos.map((p, i) => i === +el.dataset.i ? Object.assign({}, p, { include: el.checked }) : p) });
+  } else if (el.dataset.k) {
+    let v = el.type === 'checkbox' ? el.checked : el.value.trim();
+    if (el.dataset.k === 'lat' || el.dataset.k === 'lon') v = v === '' || isNaN(+v) ? null : +v;
+    edit(id, { [el.dataset.k]: v });
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target, card = el.closest && el.closest('.card');
+  if (!card || !el.dataset.k || el.type === 'checkbox' || el.tagName === 'SELECT') return;
+  const id = card.dataset.id;
+  local[id] = Object.assign({}, reviewFor(id), { [el.dataset.k]: el.value });
+  queueSave(id);
+});
+
+// ── boot ─────────────────────────────────────────────────────────────────
+render();
+(async () => {
+  const fail = setTimeout(() => { if (!db) $('#next').textContent = 'Could not reach the review queue. Reload, or open this page signed in to Claude.'; }, 10000);
+  db = await claude.use('db');
+  clearTimeout(fail);
+  if (!db) { $('#next').textContent = 'Open this page signed in to Claude to see the queue.'; return; }
+  userApi = await claude.use('user');
+  try { me = userApi ? await userApi.id() : null; } catch (e) {}
+  db.doc('meta/archive').onSnapshot(snap => { meta = (snap.exists && snap.data()) || meta; indexMeta(); render(); });
+  db.collection('submissions').onSnapshot(q => { subs = {}; q.docs.forEach(d => { subs[d.id] = Object.assign({ id: d.id }, d.data()); }); render(); },
+    () => { $('#next').textContent = 'Could not load submissions.'; });
+  db.collection('reviews').onSnapshot(q => {
+    reviews = {}; q.docs.forEach(d => { reviews[d.id] = d.data(); });
+    // drop a local draft once the stored review is at least as new (ours echoed back, or someone else's newer edit)
+    Object.keys(local).forEach(id => { if (!timers[id] && !saveState[id] && reviews[id] && lastSaved[id] && String(reviews[id].at) >= lastSaved[id]) delete local[id]; });
+    render();
+  });
+})();
+}
+</script>
