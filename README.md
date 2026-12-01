@@ -268,7 +268,7 @@ Visitors send photos through the "Share a photo" Google Form. Getting one onto t
 
 The review page has a step-by-step **Setup guide** with screenshots (the button at the top right, or the page's link ending in `#setup`). It covers both jobs:
 
-- **Connect the form** (the form's owner, about five minutes): paste `tools/triage/endpoint.gs` into the response sheet's Apps Script editor, store a token the guide generates, and deploy it as a web app. Send the web-app URL and token privately to each reviewer.
+- **Connect the form** (the form's owner, about five minutes): paste `tools/triage/endpoint.gs` into the response sheet's Apps Script editor, store a token the guide generates, and deploy it as a web app. The URL and token go into Claude Code during "Start reviewing"; send them privately only to anyone else who will also run `/triage-photos`.
 - **Start reviewing** (each reviewer): get an Editor share of the review page and access to this repository, then paste the guide's "Start here" message into Claude Code. It downloads this repository to `~/Documents/ohds-archive`, installs the skill in `~/.claude/skills/` so `/triage-photos` works from any folder, and asks for the URL and token. The installed copy refreshes itself from the repository on each run.
 
 The guide's screenshots and its copy of the script live in `tools/triage/setup/`. When `endpoint.gs` changes, republish the review page with `setup/endpoint.gs` mapped to the new file, so "Copy the script" hands out the current version.

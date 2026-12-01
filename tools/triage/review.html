@@ -145,7 +145,7 @@ ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;
           <div class="say"><span class="note" id="script-note">The connection script, about 150 lines.</span><button class="btn small" type="button" id="copy-script">Copy the script</button></div>
           <img class="shot" src="setup/2-paste.png" alt="Apps Script editor with the script pasted in and the Save button highlighted" width="800" height="416" loading="lazy"></li>
         <li><h3>Make a password for the connection</h3>
-          <p>This “token” is what keeps strangers out. Make one here and keep this window open; you'll paste it in the next step and send it to reviewers at the end.</p>
+          <p>This “token” is what keeps strangers out. Make one here and keep this window open; you'll paste it in the next step, and again when you set up Claude Code.</p>
           <div class="say"><span class="tok" id="token">Not made yet</span><button class="btn small" type="button" id="make-token">Make a token</button><button class="btn small" type="button" id="copy-token" hidden>Copy</button></div></li>
         <li><h3>Store the token in the script's settings</h3>
           <p>Click the <b>gear</b> on the left (<b>Project Settings</b>). Scroll down to <b>Script Properties</b> and click <b>Add script property</b>. Type <b>TOKEN</b> as the property, paste your token as the value, then click <b>Save script properties</b>.</p>
@@ -161,13 +161,14 @@ ol.steps>li::before{content:counter(s);grid-row:1/span 9;width:34px;height:34px;
           <p class="note">“Anyone” only means Google won't ask visitors to log in. Every request still needs your token, the script never returns names or emails, and it only hands out photos that came in through the form.</p></li>
         <li><h3>Allow it to read the sheet</h3>
           <p>Google asks you to <b>Authorize access</b>. Pick your account. Because this is your own script rather than a published app, Google shows a warning: click <b>Advanced</b>, then <b>Go to … (unsafe)</b>, then <b>Allow</b>.</p></li>
-        <li><h3>Send the address and token to the reviewers</h3>
-          <p>Google shows a <b>Web app URL</b> ending in <code>/exec</code>. Copy it. Send it, together with the token from step 3, to each reviewer in a private message, not a group thread or a public place.</p>
+        <li><h3>Keep the address and token handy</h3>
+          <p>Google shows a <b>Web app URL</b> ending in <code>/exec</code>. Copy it and keep it with the token from step 3. When you do “Start reviewing”, Claude Code asks for both: paste them there.</p>
+          <p class="note">Only if someone else will also run <code>/triage-photos</code> on their own computer, send them the address and token in a private message, not a group thread or a public place.</p>
           <p class="note">Changed the script later? Use <b>Deploy</b> › <b>Manage deployments</b> › pencil › Version: <b>New version</b>, so the address stays the same.</p></li>
       </ol>
     </section>
     <section data-gpanel="reviewer" hidden>
-      <p class="g-who"><b>Who:</b> anyone who will review photos. <b>Time:</b> about 5 minutes. You'll need the web app address and token from the form's owner.</p>
+      <p class="g-who"><b>Who:</b> anyone who will review photos. <b>Time:</b> about 5 minutes. You'll need the web app address and token from “Connect the form”, whether you did it yourself or someone sent them to you.</p>
       <ol class="steps">
         <li><h3>Get access to this page and the site's files</h3>
           <p>Ask the site maintainer to share this review page with you as an <b>Editor</b>, and to add you to the archive's GitHub project. GitHub sends an invitation email: open it and click <b>Accept invitation</b>.</p></li>
