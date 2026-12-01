@@ -73,6 +73,14 @@ tools/
   expand_ranges.py     re-links span-labelled photos; additive
   dedupe.py            drops the near-duplicates listed in duplicates.json; idempotent
   osm-extract.json     the raw Overpass response the current basemap came from
+  triage.py            photo-submission pipeline: fetch, build, verify (see "Photo submissions")
+  triage/
+    endpoint.gs        Apps Script web app bound to the form's response sheet
+    review.html        source of the shared review page (a Claude artifact)
+    setup/             the review page's Setup guide screenshots
+    config.json        the review page's address and the live site
+.claude/skills/
+  triage-photos/       the /triage-photos skill that runs the whole flow
 squarespace/
   ohd-archive-block.html   one-code-block build, the no-external-host fallback
 ```
@@ -244,6 +252,35 @@ step; change one and you change both.
 (480px q72 and 1800px q80), which also strips EXIF metadata. Bump `BUILD` in `docs/index.html` whenever `data.json` or `basemap.json`
 changes, or browsers will serve the old data from cache.
 
+## Photo submissions
+
+Visitors send photos through the "Share a photo" Google Form. Getting one onto the map takes one command and a few clicks, and nobody touches git.
+
+**Everyday use**
+
+1. Open Claude Code in this folder and type `/triage-photos`.
+2. It fetches any new submissions onto the shared [review page](https://claude.ai/artifact/5hEMxXEuFN4cXPg8PaxyCi) (private: only people it's shared with can open it).
+3. On the review page, check each photo: fix the address, year and caption, turn it upright if needed, then Approve, Hold or Reject. Changes save as you go, and either reviewer can pick up where the other left off.
+4. Type `/triage-photos` again. Claude builds a preview of the site with the approved photos, checks it, opens it in your browser and asks before publishing.
+5. Say yes. The live site updates within about two minutes, the response sheet's "Triage status" column is filled in, and the review page moves the submissions to "Done".
+
+**One-time setup**
+
+The review page has a step-by-step **Setup guide** with screenshots (the button at the top right, or the page's link ending in `#setup`). It covers both jobs:
+
+- **Connect the form** (the form's owner, about five minutes): paste `tools/triage/endpoint.gs` into the response sheet's Apps Script editor, store a token the guide generates, and deploy it as a web app. Send the web-app URL and token privately to each reviewer.
+- **Start reviewing** (each reviewer): get an Editor share of the review page and access to this repository, then paste the guide's "Start here" message into Claude Code. It downloads this repository to `~/Documents/ohds-archive`, installs the skill in `~/.claude/skills/` so `/triage-photos` works from any folder, and asks for the URL and token. The installed copy refreshes itself from the repository on each run.
+
+The guide's screenshots and its copy of the script live in `tools/triage/setup/`. When `endpoint.gs` changes, republish the review page with `setup/endpoint.gs` mapped to the new file, so "Copy the script" hands out the current version.
+
+**How it fits together**
+
+- The Apps Script endpoint runs as the form's owner, so reviewers need no Drive access. It returns no submitter names or emails, and serves only files linked from the sheet.
+- The review page keeps submissions and decisions in its own database. Only the page's Editors can change submissions; anyone it's shared with as a contributor can record decisions.
+- `tools/triage.py build` turns approved reviews into the usual 480px and 1800px webp files (EXIF stripped, rotation applied), adds the photos to `docs/data.json` (with a new pin when the address is new), and bumps `BUILD`. `verify` checks that every photo in `data.json` has both derivatives.
+- New addresses get a pin estimated between their numbered neighbours on the same street. The review page links to the spot on OpenStreetMap so a reviewer can correct it.
+- Each published batch lands as its own squash-merged pull request, so the history shows what was added and when.
+
 ## Known gaps
 
 - **169 of the photos carry no year.** The source filenames simply don't have one; this is a limitation of the archive, not a parsing failure. They group under "Date unknown".
@@ -269,3 +306,6 @@ changes, or browsers will serve the old data from cache.
 - Moved the site to discover.oregonhistoric.org and pointed the embed snippet at it (scope change).
 - Ran with the standalone subdomain: added the site navigation, forgiving search with a useful empty state, featured buildings, share-a-photo links, cleaned captions, grouped year chips, a phone-first year control, pin highlight on tile hover, labelled timelines, viewer focus handling, reduced-motion support, alt text, favicon and share preview (scope change).
 - UX audit fixes: map re-frames on search and year filters, amber ring for multi-year addresses, nearest-dot tapping with 44px touch targets, unique-photo counts (822) everywhere, undated stop on the timeline, full-state deep links with Back closing the viewer, keyboard-operable viewer thumbnails, About note and provenance slot, share-form address prefill hook, "Open image" in place of "Full resolution", visible title on phones, escaped descriptions, no close on stray clicks (scope change).
+- Added the photo-submission pipeline: shared review page, Apps Script endpoint, `/triage-photos` skill with preview and publish, and address prefill on the share links; removed the unused share-form setup script (scope change).
+- Added a step-by-step Setup guide with screenshots to the review page, with a one-click script copy and token generator (scope change).
+- Added a one-message start to the Setup guide: the skill now finds or downloads the archive folder itself and can be installed for the user, so reviewers never pick a folder (scope change).
