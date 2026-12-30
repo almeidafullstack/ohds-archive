@@ -127,8 +127,9 @@ under `thumbs/_scenes/` and `view/_scenes/` return 404.
 
 The archive runs as its own site, so the header at the top of `docs/index.html`
 copies oregonhistoric.org's navigation: logo home, Get Involved (Membership,
-Donate), Calendar, About (About OHDS, History, Newcom Park), Merch, Contact. The cart
-is left out on purpose; its count lives on the Squarespace domain and can't be shown
+Donate), Calendar, About (About OHDS, History, Newcom Park), Archive Map (this
+page), Merch, Contact. The cart is
+left out on purpose; its count lives on the Squarespace domain and can't be shown
 here.
 
 The links are hard-coded. **When the Squarespace navigation changes, edit the
