@@ -26,7 +26,7 @@ unique photos, so the visitor sees 822 everywhere.
 - **Lightbox** with a thumbnail strip of real buttons, keyboard navigation, and neighbor preloading; it closes with Close, Escape, or the browser's Back button, never on a stray click beside the photo
 - **Compare years** side by side for the 118 addresses photographed in more than one year; it defaults to the widest time gap available and any second photo can be picked from the strip
 - **Deep links** carry the whole view: `#a=` (address open in the viewer), `#p=` (address with its map popup open), `#v=scenes`, `#y=` (years), `#q=` (search). Opening the viewer adds a history entry so Back closes it
-- Responsive down to phone width, where the navigation collapses to a Menu button, the page title stays visible, the year filter defaults to the timeline, the sidebar becomes a drawer, and Compare stacks vertically. In Years mode on a phone the chips fold into one dropdown beside a "Years | Timeline" switch: the pill reads "All years", the picked year, or "2 years", and opens the chips as a panel with a Done button, so several years can still be picked together. The first-visit prompt caps its height to the map and scrolls inside itself, so its close button stays in reach on short phones
+- Responsive down to phone width, where the navigation collapses to a menu icon, the page title stays visible, the year filter defaults to the timeline, the sidebar becomes a drawer, and Compare stacks vertically. In Years mode on a phone the chips fold into one dropdown beside a "Years | Timeline" switch: the pill reads "All years", the picked year, or "2 years", and opens the chips as a panel with a Done button, so several years can still be picked together. The first-visit prompt caps its height to the map and scrolls inside itself, so its close button stays in reach on short phones
 - **Accessibility:** the viewer takes focus, makes the page behind it inert, and returns focus on close; images carry their captions as alt text; animations respect reduced-motion settings. Focus rings and amber text use `--accent-t` (#7a5d00), which clears WCAG AA on every light surface (4.7:1 or better); the bright amber is kept for fills and for the ring inside the dark viewer. Every control shows press feedback: a colour change for everyone, plus a slight scale when reduced motion is off (a passive `touchstart` listener turns this on in iOS Safari)
 
 ## No external dependencies
@@ -131,6 +131,11 @@ Donate), Calendar, About (About OHDS, History, Newcom Park), Archive Map (this
 page), Merch, Contact. The cart is
 left out on purpose; its count lives on the Squarespace domain and can't be shown
 here.
+
+Its look is copied too: logo, type, spacing, hover dropdowns, and below 800px the
+full-screen menu whose folders open with a Back button. The sizes were measured on the
+main site and follow its formulas at every width. One exception: on screens under
+480px tall the header is slimmer, to leave room for the map.
 
 The links are hard-coded. **When the Squarespace navigation changes, edit the
 `<header class="site-nav">` block to match.** The logo is a self-hosted copy in
