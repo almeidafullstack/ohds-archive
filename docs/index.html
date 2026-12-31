@@ -74,31 +74,84 @@
   /* The photo viewer is dark, where the bright amber is the legible one. */
   #lightbox :focus-visible { outline-color: var(--accent); }
 
-  /* ── Site navigation (mirrors oregonhistoric.org) ── */
+  /* ── Site navigation (mirrors oregonhistoric.org) ──
+     Sizes are the ones measured on the main site, in px because this page's rem
+     is 18px. It switches to the full-screen menu below 800px, as the main site does. */
   .site-nav {
+    --nav-x: max(4vw, calc((100vw - 1400px) / 2)); --nav-y: 2vw; --nav-row: 69px;
+    --nav-h: calc(2 * var(--nav-y) + var(--nav-row));
     flex-shrink: 0; position: relative; z-index: 3000;
-    height: 64px; padding: 0 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    background: var(--surface); border-bottom: 1px solid var(--line);
+    height: var(--nav-h); padding: 0 var(--nav-x);
+    display: flex; align-items: center; justify-content: space-between; gap: 2vw;
+    background: var(--surface);
   }
   .site-logo { display: block; flex-shrink: 1; min-width: 0; }
-  .site-logo img { display: block; height: 42px; width: auto; max-width: 100%; }
-  .nav-menu { list-style: none; display: flex; align-items: center; gap: 4px; }
-  .nav-menu > li { position: relative; }
-  .nav-menu a, .nav-sub-btn {
-    display: block; padding: 10px 13px; font-family: var(--sans); font-size: .95rem;
-    color: var(--ink); text-decoration: none; border-radius: var(--radius); white-space: nowrap;
+  .site-logo img { display: block; width: 418px; height: auto; max-width: 100%; }
+  .nav-menu, .nav-sub { list-style: none; }
+  .nav-menu a, .nav-menu button {
+    display: block; font: 400 16px/24px var(--sans); color: #000;
+    text-decoration: none; white-space: nowrap;
   }
-  .nav-menu a:hover, .nav-sub-btn:hover { background: rgba(0,0,0,.05); }
-  .nav-menu a.current { box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
-  .nav-sub-btn::after { content: ' ▾'; font-size: .7em; color: var(--ink-soft); }
-  .nav-sub {
-    list-style: none; display: none; position: absolute; top: calc(100% + 4px); left: 0;
-    min-width: 180px; padding: 6px; background: var(--panel);
-    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  .nav-menu a.current span { box-shadow: 0 1px 0 #000; }
+  .nav-toggle { display: none; position: relative; width: 47px; height: 37px; flex-shrink: 0; }
+  .nav-toggle::before, .nav-toggle::after {
+    content: ''; position: absolute; left: 6px; top: 12px; width: 35px; height: 1px; background: #000;
   }
-  .has-sub.open .nav-sub { display: block; }
-  .nav-toggle { display: none; padding: 7px 12px; font-size: .9rem; border: 1px solid var(--line); border-radius: var(--pill); background: var(--panel); }
+  .nav-toggle::after { top: 23px; }
+  @media (min-width: 800px) {
+    .nav-menu { display: flex; align-items: center; gap: 2vw; }
+    .nav-menu > li { position: relative; }
+    /* Padding makes a 44px target; the negative margin keeps the spacing. */
+    .nav-menu > li > a, .nav-sub-btn { padding: 10px 6px; margin: 0 -6px; }
+    .nav-sub {
+      display: none; position: absolute; top: 36px; right: -16px;
+      min-width: 232px; padding: 8px 16px; background: var(--surface); text-align: right;
+    }
+    .has-sub.open .nav-sub { display: block; }
+    .nav-sub a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .nav-back { display: none; }
+  }
+  @media (min-width: 800px) and (pointer: coarse) { .nav-sub a { padding: 10px 0; } }
+  @media (max-width: 799px) {
+    .site-nav { --nav-x: 6vw; --nav-y: 6vw; --menu-fs: 6vw; }
+    .nav-toggle { display: block; }
+    body.nav-open .nav-toggle::before, body.nav-open .nav-toggle::after { top: 18px; width: 29px; left: 9px; }
+    body.nav-open .nav-toggle::before { transform: rotate(45deg); }
+    body.nav-open .nav-toggle::after { transform: rotate(-45deg); }
+    .nav-menu, .nav-sub {
+      position: fixed; inset: var(--nav-h) 0 0 0; overflow-y: auto; overscroll-behavior: contain;
+      flex-direction: column; align-items: center; background: var(--surface);
+    }
+    .nav-menu { display: none; }
+    body.nav-open .nav-menu { display: flex; }
+    /* Auto margins center the list, and still let it scroll on short screens. */
+    .nav-menu > li:first-child, .nav-sub > li:first-child { margin-top: auto; }
+    .nav-menu > li:last-child, .nav-sub > li:last-child { margin-bottom: auto; }
+    .nav-menu a, .nav-menu button { font-size: var(--menu-fs); line-height: 1; padding: 1.5vw 5vw; margin: 1.5vw 0; }
+    /* A folder opens as its own screen with a Back button. */
+    .nav-sub { display: flex; visibility: hidden; transform: translateX(100%); }
+    .has-sub.open .nav-sub { visibility: visible; transform: none; }
+    .nav-menu:has(.has-sub.open) { overflow: hidden; }
+    .nav-menu:has(.has-sub.open) > li > a, .nav-menu:has(.has-sub.open) .nav-sub-btn { visibility: hidden; }
+    .nav-sub-btn::after, .nav-back button::before {
+      content: ''; display: inline-block; width: .5em; height: .5em; vertical-align: .08em;
+      border: solid #767676; border-width: 1px 1px 0 0;
+    }
+    .nav-sub-btn::after { margin: 0 .15em 0 .3em; transform: rotate(45deg); }
+    .nav-back button::before { margin: 0 .3em 0 .15em; transform: rotate(-135deg); }
+    .nav-menu .nav-back button { color: #767676; margin-bottom: 4vw; }
+  }
+  @media (max-width: 799px) and (prefers-reduced-motion: no-preference) {
+    .nav-toggle::before, .nav-toggle::after { transition: transform .2s ease; }
+    .has-sub.open .nav-sub { transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
+  }
+  @media (max-width: 767px) {
+    .site-nav { --nav-row: 37px; --menu-fs: 6.6vw; }
+    .site-logo img { width: min(182px, 49vw); }
+  }
+  @media (max-width: 575px) { .site-nav { --menu-fs: 8.5vw; } }
+  /* Phones on their side: the map needs the height more than the header does. */
+  @media (max-height: 480px) { .site-nav { --nav-y: 5px; } }
 
   /* ── Toolbar ──────────────────────────────────────── */
   .toolbar {
@@ -638,12 +691,12 @@
   /* ── Press feedback ───────────────────────────────── */
   /* Every control answers a press within a frame. Colour carries the cue for
      everyone; the small scale is added only when motion is welcome. */
-  .year-mode button, .btn-clear, .popup-btn, .lb-action, .lb-nav, .nav-toggle,
+  .year-mode button, .btn-clear, .popup-btn, .lb-action, .lb-nav,
   .svgmap-zoom button, .map-fab, .featured-item, .featured-close, #search-clear {
     transition-property: background-color, color, border-color, transform;
     transition-duration: .12s; transition-timing-function: ease-out;
   }
-  .nav-menu a:active, .nav-sub-btn:active { background: rgba(0,0,0,.1); }
+  .nav-menu a:active, .nav-menu button:active, .nav-toggle:active { opacity: .5; }
   .chip:active:not(.on) { background: var(--line); }
   .year-mode button:active:not([aria-pressed="true"]) { background: var(--line); color: var(--ink); }
   .year-mode button[aria-pressed="true"]:active { background: #3a3a3a; }
@@ -651,14 +704,14 @@
   .linkbtn:active, .share-link:active, .share-note a:active { opacity: .7; }
   .street-head:active { background: var(--line); }
   .tile:active { border-color: var(--ink); box-shadow: none; }
-  .svgmap-zoom button:active, .map-fab:active, .nav-toggle:active { background: var(--line); }
+  .svgmap-zoom button:active, .map-fab:active { background: var(--line); }
   .featured-item:active { border-color: var(--accent-t); }
   .featured-close:active, #search-clear:active { color: var(--ink); }
   .lb-action:active { background: rgba(255,255,255,.24); }
   .lb-nav:active { background: var(--accent-d); color: var(--dark); }
   @media (prefers-reduced-motion: no-preference) {
     .chip:active, .year-mode button:active, .btn-clear:active, .popup-btn:active,
-    .lb-action:active, .nav-toggle:active, .svgmap-zoom button:active,
+    .lb-action:active, .svgmap-zoom button:active,
     .map-fab:active, .featured-close:active { transform: scale(.96); }
     .tile:active, .featured-item:active { transform: scale(.98); }
     .lb-nav:active { transform: translateY(-50%) scale(.96); }
@@ -671,18 +724,6 @@
     .brandline span { display: none; }
     .tl-ticklabel.wide { display: none; }
     .tl-ticklabel.narrow { display: block; }
-    .site-nav { height: 48px; padding: 0 12px; }
-    .site-logo img { height: 28px; }
-    .nav-toggle { display: block; }
-    .nav-menu {
-      display: none; position: fixed; inset: 48px 0 0 0; z-index: 3000;
-      flex-direction: column; align-items: stretch; gap: 0; padding: 8px 12px 24px;
-      background: var(--panel); overflow-y: auto;
-    }
-    body.nav-open .nav-menu { display: flex; }
-    .nav-menu a, .nav-sub-btn { width: 100%; text-align: left; padding: 13px 8px; font-size: 1rem; border-bottom: 1px solid var(--line); border-radius: 0; }
-    .nav-menu a.current { box-shadow: inset 3px 0 0 var(--accent); }
-    .nav-sub { position: static; box-shadow: none; border: none; padding: 0 0 0 14px; }
     /* On short phones the prompt is taller than the map: cap it to the space
        above the map buttons and let it scroll, so its close button stays in reach. */
     .featured { bottom: 70px; left: 14px; right: 14px; width: auto; max-width: none;
@@ -763,13 +804,14 @@
 <body>
 
 <header class="site-nav">
-  <a class="site-logo" href="https://www.oregonhistoric.org/"><img src="./img/ohds-logo.webp" width="564" height="76" alt="Oregon Historic District, home"></a>
+  <a class="site-logo" href="https://www.oregonhistoric.org/"><img src="./img/ohds-logo-header.webp" width="982" height="162" alt="Oregon Historic District, home"></a>
   <nav aria-label="Oregon Historic District">
-    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu"></button>
     <ul class="nav-menu" id="nav-menu">
       <li class="has-sub">
         <button class="nav-sub-btn" aria-expanded="false">Get Involved</button>
         <ul class="nav-sub">
+          <li class="nav-back"><button type="button">Back</button></li>
           <li><a href="https://www.oregonhistoric.org/membership">Membership</a></li>
           <li><a href="https://www.oregonhistoric.org/donate">Donate</a></li>
         </ul>
@@ -778,12 +820,13 @@
       <li class="has-sub">
         <button class="nav-sub-btn" aria-expanded="false">About</button>
         <ul class="nav-sub">
+          <li class="nav-back"><button type="button">Back</button></li>
           <li><a href="https://www.oregonhistoric.org/about-ohds">About OHDS</a></li>
           <li><a href="https://www.oregonhistoric.org/history">History</a></li>
           <li><a href="https://www.oregonhistoric.org/newcom-park">Newcom Park</a></li>
         </ul>
       </li>
-      <li><a href="./" class="current" aria-current="page">Archive Map</a></li>
+      <li><a href="./" class="current" aria-current="page"><span>Archive Map</span></a></li>
       <li><a href="https://www.oregonhistoric.org/merch">Merch</a></li>
       <li><a href="https://www.oregonhistoric.org/contact">Contact</a></li>
     </ul>
@@ -2101,17 +2144,38 @@ document.getElementById('featured-close').addEventListener('click', () => hideFe
     li.classList.remove('open');
     li.querySelector('.nav-sub-btn').setAttribute('aria-expanded', 'false');
   });
-  subs.forEach(li => li.querySelector('.nav-sub-btn').addEventListener('click', e => {
-    e.stopPropagation();
-    const open = li.classList.toggle('open');
-    e.currentTarget.setAttribute('aria-expanded', String(open));
-    closeSubs(li);
-  }));
+  const setSub = (li, open) => {
+    li.classList.toggle('open', open);
+    li.querySelector('.nav-sub-btn').setAttribute('aria-expanded', String(open));
+    if (open) closeSubs(li);
+  };
+  const wide = matchMedia('(min-width: 800px)');
+  subs.forEach(li => {
+    const btn = li.querySelector('.nav-sub-btn');
+    const back = li.querySelector('.nav-back button');
+    // Wide screens: a mouse opens the dropdown on hover, as on the main site.
+    let hovering = false;
+    li.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse' && wide.matches) { hovering = true; setSub(li, true); }
+    });
+    li.addEventListener('pointerleave', () => { if (hovering) { hovering = false; setSub(li, false); } });
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      // A mouse click lands on a dropdown hover already opened: leave it open.
+      // (detail is 0 when the click came from the keyboard.)
+      const open = (hovering && e.detail > 0) || !li.classList.contains('open');
+      setSub(li, open);
+      if (open && !wide.matches) back.focus({ preventScroll: true });
+    });
+    back.addEventListener('click', e => { e.stopPropagation(); setSub(li, false); btn.focus(); });
+  });
+  wide.addEventListener('change', () => { closeSubs(); setMenu(false); });
   const toggle = document.getElementById('nav-toggle');
   const setMenu = open => {
     document.body.classList.toggle('nav-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Close' : 'Menu';
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (!open) closeSubs();
   };
   toggle.addEventListener('click', e => { e.stopPropagation(); setMenu(!document.body.classList.contains('nav-open')); });
   document.addEventListener('click', e => { if (!e.target.closest('.site-nav')) { closeSubs(); setMenu(false); } });
